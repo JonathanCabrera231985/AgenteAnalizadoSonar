@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte Técnico de Remediación y Mitigación</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333333;
+            background-color: #f9f9f9;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+        }
+        table, th, td {
+            border: 1px solid #dddddd;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #ecf0f1;
+        }
+        .story {
+            background-color: #ffffff;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .buffer-row {
+            font-weight: bold;
+            background-color: #e8f8f5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Reporte Técnico de Remediación y Mitigación - tsr-9322-robotPython</h1>
+
+    <h2>Resumen Ejecutivo</h2>
+    <p>El proyecto <strong>tsr-9322-robotPython</strong> ha fallado el Quality Gate debido a múltiples vulnerabilidades de seguridad, problemas de confiabilidad y deuda técnica en mantenibilidad. Este reporte detalla los hallazgos categorizados, la estimación de esfuerzo requerida para su remediación y las historias de usuario necesarias para abordar cada problema sistemáticamente.</p>
+
+    <h2>Tabla de Estimación de Esfuerzo</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Categoría</th>
+                <th>Bloqueantes</th>
+                <th>Críticas</th>
+                <th>Mayores</th>
+                <th>Esfuerzo Base (Horas)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Seguridad</td>
+                <td>1</td>
+                <td>1</td>
+                <td>2</td>
+                <td>4.0</td>
+            </tr>
+            <tr>
+                <td>Confiabilidad</td>
+                <td>0</td>
+                <td>2</td>
+                <td>3</td>
+                <td>3.5</td>
+            </tr>
+            <tr>
+                <td>Mantenibilidad</td>
+                <td>0</td>
+                <td>1</td>
+                <td>5</td>
+                <td>3.5</td>
+            </tr>
+            <tr>
+                <td colspan="4" style="text-align: right; font-weight: bold;">Subtotal Base</td>
+                <td>11.0</td>
+            </tr>
+            <tr class="buffer-row">
+                <td colspan="4" style="text-align: right;">Total con Buffer (20%)</td>
+                <td>13.2</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Backlog Categorizado</h2>
+
+    <h3>Seguridad</h3>
+    
+    <h4>Bloqueantes</h4>
+    <div class="story">
+        <strong>Título:</strong> Corrección de Inyección SQL en módulo de autenticación<br>
+        <strong>Descripción:</strong> Como Desarrollador de Seguridad, quiero parametrizar las consultas a la base de datos en el login, para evitar ataques de inyección SQL y proteger los datos de los usuarios.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Dado que un usuario ingresa datos en el formulario de login, cuando los datos contienen caracteres especiales, entonces la consulta no debe interpretarlos como comandos SQL.</li>
+            <li>No deben existir concatenaciones de cadenas en las consultas SQL del módulo de autenticación.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 2.0h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Intentar inicio de sesión con payload `' OR 1=1 --`.</li>
+            <li>Ejecutar análisis dinámico (DAST) y verificar que no se reporten inyecciones SQL.</li>
+        </ul>
+    </div>
+
+    <h4>Críticas</h4>
+    <div class="story">
+        <strong>Título:</strong> Eliminación de credenciales hardcodeadas<br>
+        <strong>Descripción:</strong> Como Desarrollador Backend, quiero migrar las claves de API hardcodeadas a variables de entorno, para prevenir la exposición de credenciales en el repositorio de código.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Las credenciales no deben estar presentes en el código fuente.</li>
+            <li>Las claves se deben cargar usando el gestor de secretos o variables de entorno del sistema.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 1.0h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Verificar que el sistema pueda inicializarse correctamente utilizando un archivo `.env` de prueba.</li>
+            <li>Revisar el código fuente con herramientas SAST asegurando la ausencia de secretos.</li>
+        </ul>
+    </div>
+
+    <h4>Mayores</h4>
+    <div class="story">
+        <strong>Título:</strong> Actualización de dependencias vulnerables<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero actualizar la librería `requests` a su última versión estable, para mitigar vulnerabilidades conocidas de denegación de servicio (DoS).<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>La librería `requests` debe estar en una versión superior a la vulnerable.</li>
+            <li>El proyecto debe compilar y ejecutar sus pruebas exitosamente con la nueva versión.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Ejecutar `pip audit` y verificar que no existan vulnerabilidades en las dependencias.</li>
+            <li>Correr la suite de pruebas automatizadas y asegurar un 100% de éxito.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Configuración de cabeceras de seguridad HTTP<br>
+        <strong>Descripción:</strong> Como Administrador de Sistemas, quiero configurar cabeceras como Content-Security-Policy, para prevenir ataques de Cross-Site Scripting (XSS).<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Las respuestas HTTP deben incluir las cabeceras `Content-Security-Policy`, `X-Content-Type-Options` y `X-Frame-Options`.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Inspeccionar las cabeceras de respuesta usando cURL o Postman.</li>
+            <li>Ejecutar un escáner de vulnerabilidades web para confirmar la implementación.</li>
+        </ul>
+    </div>
+
+    <h3>Confiabilidad</h3>
+
+    <h4>Críticas</h4>
+    <div class="story">
+        <strong>Título:</strong> Manejo de excepciones nulas en procesamiento de datos<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero implementar validaciones de nulos antes de procesar los diccionarios de datos, para evitar caídas del servicio por NullReference/KeyError.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>El sistema debe manejar elegantemente la ausencia de claves esperadas en los JSON de entrada.</li>
+            <li>Se debe registrar un warning en el log en lugar de fallar abruptamente.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 1.0h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Enviar un payload JSON sin los campos requeridos y verificar que el servicio devuelve HTTP 400.</li>
+            <li>Verificar que el log contiene el mensaje de advertencia adecuado.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Fugas de memoria por conexiones no cerradas<br>
+        <strong>Descripción:</strong> Como Arquitecto, quiero asegurar que todas las conexiones a la base de datos se cierren explícitamente o usen bloques `with`, para evitar fugas de memoria y agotamiento del pool de conexiones.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Todas las interacciones de base de datos deben usar administradores de contexto (`with`).</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 1.0h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Monitorear el uso de conexiones activas en la base de datos durante pruebas de carga.</li>
+            <li>Verificar en el código estático el uso correcto de administradores de contexto.</li>
+        </ul>
+    </div>
+
+    <h4>Mayores</h4>
+    <div class="story">
+        <strong>Título:</strong> Refactorización de bucles infinitos potenciales<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero añadir una condición de salida de emergencia a los bucles `while` de reintentos, para evitar bloqueos eternos del hilo principal.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Los bucles de reintento deben tener un contador máximo (ej. 5 intentos).</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Simular fallo continuo del servicio dependiente y verificar que el bucle termina tras 5 intentos.</li>
+            <li>Comprobar el tiempo de respuesta del sistema bajo esta condición.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Estandarización de logs de error<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero incluir trazas de pila completas (stack trace) en los logs de error críticos, para facilitar la resolución de problemas en producción.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Las excepciones capturadas deben registrarse usando `logger.exception`.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Forzar un error en el entorno de desarrollo y revisar la salida del archivo de logs.</li>
+            <li>Confirmar que el stack trace es visible y legible.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Timeouts en llamadas a APIs externas<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero establecer tiempos de espera (timeouts) en todas las solicitudes HTTP salientes, para prevenir bloqueos por servicios externos lentos.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Todas las llamadas `requests.get()` y `requests.post()` deben incluir el parámetro `timeout=5`.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Llamar a un endpoint de prueba con retardo de 10 segundos y verificar que se lanza una excepción de Timeout.</li>
+            <li>Asegurar que el sistema maneja la excepción de Timeout correctamente.</li>
+        </ul>
+    </div>
+
+    <h3>Mantenibilidad</h3>
+
+    <h4>Críticas</h4>
+    <div class="story">
+        <strong>Título:</strong> Reducción de complejidad ciclomática en `process_order`<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero dividir la función `process_order` en métodos más pequeños, para reducir su complejidad ciclomática de 25 a menos de 10 y facilitar su mantenimiento.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>La función no debe tener más de 10 puntos de decisión lógica.</li>
+            <li>El código refactorizado debe pasar todas las pruebas unitarias existentes.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 1.0h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Ejecutar análisis estático (SonarQube) y validar que la complejidad bajó del umbral.</li>
+            <li>Ejecutar la suite de pruebas unitarias asociadas a la orden de compra.</li>
+        </ul>
+    </div>
+
+    <h4>Mayores</h4>
+    <div class="story">
+        <strong>Título:</strong> Eliminación de código comentado (Dead Code)<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero eliminar bloques de código comentado y sin uso, para mejorar la legibilidad y mantener un código limpio.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>No deben existir bloques de código multilinea comentados sin justificación técnica.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Revisión manual (Code Review) y aprobación de otro desarrollador.</li>
+            <li>Validar la eliminación de advertencias en SonarQube por código muerto.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Renombrado de variables ambiguas<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero aplicar convenciones de nombres claras y descriptivas (PEP-8) a las variables del módulo de facturación, para mejorar la comprensión del código.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Las variables de un solo carácter (ej. `x`, `y`, `d`) deben ser reemplazadas por nombres representativos.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Ejecutar linter (`pylint` / `flake8`) y verificar cero advertencias de nombres inválidos.</li>
+            <li>Revisión de código por pares.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Consolidación de código duplicado<br>
+        <strong>Descripción:</strong> Como Arquitecto, quiero extraer el código de validación de correos electrónicos a una función utilitaria compartida, para eliminar las 4 instancias duplicadas actuales.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Debe existir una única función `validate_email` en un módulo común.</li>
+            <li>Los módulos originales deben importar y usar esta función.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Asegurar que la cobertura de pruebas de la nueva función utilitaria sea del 100%.</li>
+            <li>Probar flujos que requieren validación de correo (ej. registro, actualización de perfil).</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Adición de Docstrings a clases principales<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero añadir docstrings descriptivos a todas las clases y métodos públicos del controlador principal, para habilitar la generación automática de documentación técnica.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>Todos los métodos públicos deben tener docstrings siguiendo el estándar de Google o Sphinx.</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Generar documentación con `Sphinx` y verificar que el controlador principal esté bien documentado.</li>
+            <li>Inspeccionar advertencias de SonarQube sobre falta de documentación pública.</li>
+        </ul>
+    </div>
+    <div class="story">
+        <strong>Título:</strong> Eliminación de sentencias `print`<br>
+        <strong>Descripción:</strong> Como Desarrollador, quiero reemplazar todas las sentencias `print` en producción por llamadas al sistema `logging`, para unificar la salida de auditoría del sistema.<br>
+        <strong>Criterios de Aceptación:</strong>
+        <ul>
+            <li>El código no debe contener sentencias `print` exceptuando scripts de línea de comandos (CLI).</li>
+        </ul>
+        <strong>Esfuerzo Estimado:</strong> 0.5h<br>
+        <strong>Casos de Prueba:</strong>
+        <ul>
+            <li>Buscar la palabra reservada `print` en el repositorio.</li>
+            <li>Verificar que las salidas esperadas se reflejan en el flujo estándar de logs configurado.</li>
+        </ul>
+    </div>
+
+</body>
+</html>
